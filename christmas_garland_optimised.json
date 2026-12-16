@@ -1,5 +1,5 @@
 {
-  "description": "Low CPU Christmas garland; visible by default, with optional Show Christmas measure control.",
+  "description": "Low CPU full-width Christmas garland. Set layout to arc or line. Show Christmas controls visibility.",
   "padding": 0,
   "background": "transparent",
   "autosize": "none",
@@ -8,6 +8,10 @@
     "height": 110
   },
   "signals": [
+    {
+      "name": "layout",
+      "value": "line"
+    },
     {
       "name": "bulbCount",
       "value": 20
@@ -29,8 +33,12 @@
       "value": 4
     },
     {
+      "name": "arcDepth",
+      "value": 0.36
+    },
+    {
       "name": "wireSag",
-      "value": 5
+      "value": 0
     },
     {
       "name": "previewMode",
@@ -68,12 +76,24 @@
       "update": "frame / 1000 * animationSpeed"
     },
     {
-      "name": "baseY",
-      "update": "min(43,height*0.42)"
+      "name": "isArc",
+      "update": "layout == 'arc'"
     },
     {
       "name": "fitSize",
-      "update": "min(1, height/100, width/bulbCount/23)"
+      "update": "min(1, height / (isArc ? 148 : 100), width / (bulbCount * 23))"
+    },
+    {
+      "name": "endY",
+      "update": "isArc ? 38 * fitSize : min(43, height * 0.42)"
+    },
+    {
+      "name": "drop",
+      "update": "isArc ? min(height * arcDepth, width * 0.16, height - endY - 57 * fitSize) : wireSag * fitSize"
+    },
+    {
+      "name": "radiusY",
+      "update": "drop / (1 - sqrt(0.5))"
     }
   ],
   "data": [
@@ -93,13 +113,18 @@
         },
         {
           "type": "formula",
+          "as": "u",
+          "expr": "datum.i / 32"
+        },
+        {
+          "type": "formula",
           "as": "x",
-          "expr": "datum.i/32*width"
+          "expr": "datum.u * width"
         },
         {
           "type": "formula",
           "as": "y",
-          "expr": "baseY + fitSize * (wireSag * sin(datum.i / 32 * PI))"
+          "expr": "endY + radiusY * (sqrt(1 - 0.5 * pow(2 * datum.u - 1, 2)) - sqrt(0.5))"
         }
       ]
     },
@@ -127,7 +152,7 @@
         {
           "type": "formula",
           "as": "y",
-          "expr": "baseY + fitSize * (wireSag * sin(datum.u * PI))"
+          "expr": "endY + radiusY * (sqrt(1 - 0.5 * pow(2 * datum.u - 1, 2)) - sqrt(0.5))"
         },
         {
           "type": "formula",
@@ -165,7 +190,7 @@
         {
           "type": "formula",
           "as": "y",
-          "expr": "baseY + fitSize * (wireSag * sin(datum.u * PI))"
+          "expr": "endY + radiusY * (sqrt(1 - 0.5 * pow(2 * datum.u - 1, 2)) - sqrt(0.5))"
         }
       ]
     },
@@ -193,7 +218,7 @@
         {
           "type": "formula",
           "as": "y",
-          "expr": "baseY + fitSize * (wireSag * sin(datum.u * PI))"
+          "expr": "endY + radiusY * (sqrt(1 - 0.5 * pow(2 * datum.u - 1, 2)) - sqrt(0.5))"
         }
       ]
     },
@@ -221,7 +246,7 @@
         {
           "type": "formula",
           "as": "y",
-          "expr": "baseY + fitSize * (wireSag * sin(datum.u * PI))"
+          "expr": "endY + radiusY * (sqrt(1 - 0.5 * pow(2 * datum.u - 1, 2)) - sqrt(0.5))"
         },
         {
           "type": "formula",

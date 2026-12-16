@@ -1,5 +1,5 @@
 {
-  "description": "Low CPU Christmas garland for the top centre of a dashboard. A 90-degree elliptical arc with optional Show Christmas measure control.",
+  "description": "Low CPU compact Christmas garland. Set layout to arc or line. Show Christmas controls visibility.",
   "padding": 0,
   "background": "transparent",
   "autosize": "none",
@@ -8,6 +8,10 @@
     "height": 100
   },
   "signals": [
+    {
+      "name": "layout",
+      "value": "arc"
+    },
     {
       "name": "bulbCount",
       "value": 9
@@ -68,8 +72,12 @@
       "update": "frame / 1000 * animationSpeed"
     },
     {
+      "name": "isArc",
+      "update": "layout == 'arc'"
+    },
+    {
       "name": "fitSize",
-      "update": "min(1, height / 136, width / 450, width / (bulbCount * 35))"
+      "update": "min(1, height / (isArc ? 136 : 98), width / 450, width / (bulbCount * 35))"
     },
     {
       "name": "endInset",
@@ -81,11 +89,11 @@
     },
     {
       "name": "endY",
-      "update": "28 * fitSize"
+      "update": "isArc ? 28 * fitSize : height / 2 - 10 * fitSize"
     },
     {
       "name": "drop",
-      "update": "min(height * arcDepth, width * 0.16, height - endY - 55 * fitSize)"
+      "update": "isArc ? min(height * arcDepth, width * 0.16, height - endY - 55 * fitSize) : 0"
     },
     {
       "name": "radiusY",

@@ -22,6 +22,16 @@ The optimised version is recommended for most reports. Actual frame rates and CP
 
 For the top-centre arc, start with a **360 × 100 px** Deneb visual and centre it horizontally at the top of the page. The wire follows the bottom 90° of an ellipse, with a flower at each end and a gold light at the lowest point. Resize the visual to adjust the span. The full animation gently raises and lowers the centre while the ends stay anchored.
 
+## Switch between an arc and a line
+
+In Deneb’s **Specification** editor, find the first signal, `layout`. Set its value to `"arc"` for a curved garland or `"line"` for a straight one, then select **Apply**.
+
+```json
+{"name": "layout", "value": "line"}
+```
+
+All four files support both layouts. The compact files start in arc mode with nine lights. The full-width banners start in line mode with 20 lights. Switching layouts keeps the bulb count, animation settings and seasonal control.
+
 ## Prerequisites
 
 - Power BI Desktop or a report editing environment with Deneb installed.
@@ -96,7 +106,7 @@ Suggested Power BI formatting:
 | Visual header | Hide where practical |
 | Renderer | Canvas |
 
-Deneb supplies the width and height when you resize the visual. The banner spans the full width. The arc leaves a small margin for the end flowers. Vega’s `autosize: "none"` keeps the dimensions stable while the lights move. The dimensions in `config` are for standalone Vega previews. [Deneb sizing](https://deneb.guide/docs/scrolling-overflow)
+Deneb supplies the width and height when you resize the visual. The banner spans the full width. The compact files leave a small margin for the end flowers in both layouts. Vega’s `autosize: "none"` keeps the dimensions stable while the lights move. The dimensions in `config` are for standalone Vega previews. [Deneb sizing](https://deneb.guide/docs/scrolling-overflow)
 
 ## 3. Test the decoration
 
@@ -116,15 +126,16 @@ Edit the signal values near the top of your chosen JSON file.
 
 | Signal | Default | Purpose |
 |---|---|---|
-| `bulbCount` | 20 banner, 9 arc | Use a positive integer. An odd count places a bulb at the centre of the arc. |
+| `layout` | `"line"` banner, `"arc"` compact | Select a horizontal line or a quarter-ellipse. |
+| `bulbCount` | 20 banner, 9 compact | Use a positive integer. An odd count places a bulb at the centre. |
 | `leafDensity` | 5 | Foliage density |
 | `leafSize` | 1 | Leaf scale |
 | `animationSpeed` | 1.6 | Animation speed multiplier |
 | `swayAmount` | 4 | Bulb sway in degrees |
-| `wireSag` | 5 | Banner wire curvature in pixels |
+| `wireSag` | 0 | Banner only. Keep at zero for a straight line or set a small positive value for a slight dip in line mode. |
 | `arcDepth` | 0.36 | Arc drop as a fraction of visual height, limited by the space available for lights |
 | `previewMode` | false | Override seasonal visibility |
-| `palette` | See JSON | Colours repeat across the banner and mirror across the arc |
+| `palette` | See JSON | Colours repeat across the banner and mirror across the compact garland |
 
 Default banner palette
 
