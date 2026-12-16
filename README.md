@@ -1,11 +1,13 @@
 # Christmas Garland for Power BI (Deneb)
 
-Animated Christmas decorations for a Power BI report, built with native Vega marks and signals. Both versions have transparent backgrounds, 20 multicoloured lights, pine, mistletoe, holly, red berries and poinsettias. Pinecones are not included.
+Animated Christmas decorations for a Power BI report, built with native Vega marks and signals. Each garland has a transparent background, multicoloured lights, pine, mistletoe, holly, red berries and poinsettias.
 
 ## Files
 
-| Feature | [Optimised](christmas_garland_optimised.json) | [Full animation](christmas_garland_full_animation.json) |
+| Feature | Optimised | Full animation |
 |---|---|---|
+| Full-width banner · 20 lights | [Banner JSON](christmas_garland_optimised.json) | [Banner JSON](christmas_garland_full_animation.json) |
+| Top-centre arc · 9 lights | [Arc JSON](christmas_garland_arc_optimised.json) | [Arc JSON](christmas_garland_arc_full_animation.json) |
 | Recommended use | Everyday reports, lower CPU workload | Decorative reports, smoother animation |
 | Timer interval | 200 ms | 50 ms |
 | Target update rate | 5 Hz | 20 Hz |
@@ -17,6 +19,8 @@ Animated Christmas decorations for a Power BI report, built with native Vega mar
 | Seasonal visibility | DAX-controlled | DAX-controlled |
 
 The optimised version is recommended for most reports. Actual frame rates and CPU usage depend on the host environment.
+
+For the top-centre arc, start with a **360 × 100 px** Deneb visual and centre it horizontally at the top of the page. The wire follows the bottom 90° of an ellipse, with a flower at each end and a gold light at the lowest point. Resize the visual to adjust the span. The full animation gently raises and lowers the centre while the ends stay anchored.
 
 ## Prerequisites
 
@@ -79,20 +83,20 @@ Use only one of the two measures.
 3. Open the Deneb editor and choose **Vega** and an empty specification.
 4. Open the preferred JSON file in a text editor, copy its complete contents and paste them into the Deneb Specification editor.
 5. Apply the specification and select **Canvas** as the renderer if available.
-6. Position the visual across the top of your report and resize it to suit the layout.
+6. Centre the arc at the top of the report or stretch the banner across the page.
 
 Suggested Power BI formatting:
 
 | Setting | Value |
 |---|---|
-| Visual width | Report width or desired banner width |
-| Visual height | Approximately 100–110 px |
+| Visual width | 360 px for the arc or report width for the banner |
+| Visual height | 100 px for the arc or 100–110 px for the banner |
 | Background | Off or 100% transparent |
 | Title, border and shadow | Off |
 | Visual header | Hide where practical |
 | Renderer | Canvas |
 
-Resize the visual on the report canvas. Deneb supplies the top-level width and height, and the wire spans the full available width. Vega’s `autosize: "none"` keeps those dimensions stable while the lights move. The 1000 × 110 defaults in `config` are for standalone Vega previews. [Deneb sizing](https://deneb.guide/docs/scrolling-overflow)
+Deneb supplies the width and height when you resize the visual. The banner spans the full width. The arc leaves a small margin for the end flowers. Vega’s `autosize: "none"` keeps the dimensions stable while the lights move. The dimensions in `config` are for standalone Vega previews. [Deneb sizing](https://deneb.guide/docs/scrolling-overflow)
 
 ## 3. Test the decoration
 
@@ -108,20 +112,21 @@ To test the data-driven visibility independently, temporarily use a measure retu
 
 ## 4. Customise the design
 
-Edit the signal values near the top of either JSON file:
+Edit the signal values near the top of your chosen JSON file.
 
 | Signal | Default | Purpose |
 |---|---|---|
-| `bulbCount` | 20 | Number of lights; use a positive integer |
+| `bulbCount` | 20 banner, 9 arc | Use a positive integer. An odd count places a bulb at the centre of the arc. |
 | `leafDensity` | 5 | Foliage density |
 | `leafSize` | 1 | Leaf scale |
 | `animationSpeed` | 1.6 | Animation speed multiplier |
 | `swayAmount` | 4 | Bulb sway in degrees |
-| `wireSag` | 5 | Wire curvature in pixels |
+| `wireSag` | 5 | Banner wire curvature in pixels |
+| `arcDepth` | 0.36 | Arc drop as a fraction of visual height, limited by the space available for lights |
 | `previewMode` | false | Override seasonal visibility |
-| `palette` | See below | Repeating bulb colours |
+| `palette` | See JSON | Colours repeat across the banner and mirror across the arc |
 
-Default classic palette:
+Default banner palette
 
 ```json
 ["#FF304F", "#FFD54A", "#25DB76", "#369BFF", "#FFF3C4"]
@@ -133,7 +138,7 @@ For lower animation overhead, increase the `frame` timer's `throttle` from `200`
 
 ## 5. Seasonal visibility and performance
 
-Both specifications read the first row of Deneb's `dataset` through the `season` signal:
+All four specifications read the first row of Deneb's `dataset` through the `season` signal.
 
 ```json
 {
@@ -162,7 +167,7 @@ A continuously open report may not change visibility exactly at midnight until P
 
 ## Validation and limitations
 
-Browser tests with Vega 5.31 and 6.2 verified all 20 bulbs, edge-to-edge Canvas rendering at widths from 320 to 1920 px, SVG bulb positions, animation changes and the seasonal toggle. The tests supplied viewport dimensions as Deneb does. Testing inside Power BI is still pending. Target update rates are nominal.
+Browser tests with Vega 5.31 and 6.2 verified all 20 banner bulbs, edge-to-edge Canvas rendering at widths from 320 to 1920 px, SVG bulb positions, animation changes and the seasonal toggle. Vega tests for the nine-light arcs checked the curve, animation, seasonal toggle and clearance around the decorations at sizes from 200 × 60 to 540 × 88 px. The tests supplied viewport dimensions as Deneb does. Testing inside Power BI is still pending. Target update rates are nominal.
 
 ## References
 
