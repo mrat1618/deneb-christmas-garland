@@ -1,0 +1,169 @@
+# Christmas Garland for Power BI (Deneb)
+
+Animated Christmas decorations for a Power BI report, built with native Vega marks and signals. Both versions have transparent backgrounds, 20 multicoloured lights, pine, mistletoe, holly, red berries and poinsettias. Pinecones are not included.
+
+## Files
+
+| Feature | [Optimised](Christmas_Garland_Optimised.json) | [Full animation](Christmas_Garland_Full_Animation.json) |
+|---|---|---|
+| Recommended use | Everyday reports, lower CPU workload | Decorative reports, smoother animation |
+| Timer interval | 200 ms | 50 ms |
+| Target update rate | 5 Hz | 20 Hz |
+| Wire sample points | 33 | 241 |
+| Wire and foliage movement | Static | Animated |
+| Berry and flower movement | Static | Follows wire |
+| Bulb brightness and sway | Animated | Animated |
+| Glow layers | 1 | 3 |
+| Seasonal visibility | DAX-controlled | DAX-controlled |
+
+The optimised version is recommended for most reports. Actual frame rates and CPU usage depend on the host environment.
+
+## Prerequisites
+
+- Power BI Desktop or a report editing environment with Deneb installed.
+- A Deneb visual configured to use **Vega**, not Vega-Lite.
+- One numeric DAX measure named `Show Christmas`.
+
+## 1. Create the DAX measure
+
+In Power BI, select **New measure** and enter:
+
+```dax
+Show Christmas =
+VAR TodayDate = TODAY()
+RETURN
+    IF(
+        MONTH(TodayDate) = 12 &&
+        DAY(TodayDate) >= 10 &&
+        DAY(TodayDate) <= 26,
+        1,
+        0
+    )
+```
+
+The measure repeats the visibility rule every year:
+
+| Date | Value | Decoration |
+|---|---:|---|
+| 1 January–9 December | 0 | Hidden |
+| 10–26 December (inclusive) | 1 | Visible and animated |
+| 27–31 December | 0 | Hidden |
+
+Use a measure rather than a calculated column to avoid tying the result to a model refresh. The measure still needs to be re-evaluated by Power BI to reflect a new date.
+
+### Optional: Sydney summer date
+
+If you need the Christmas period to follow Sydney midnight in Power BI Service, the following measure uses UTC+11, which applies in Sydney throughout December under current daylight-saving rules. This is suitable for this December-only rule, not a general-purpose year-round Sydney time conversion.
+
+```dax
+Show Christmas =
+VAR SydneyDate = UTCNOW() + 11 / 24
+RETURN
+    IF(
+        MONTH(SydneyDate) = 12 &&
+        DAY(SydneyDate) >= 10 &&
+        DAY(SydneyDate) <= 26,
+        1,
+        0
+    )
+```
+
+Use only one of the two measures.
+
+## 2. Configure Deneb
+
+1. Add a Deneb visual to your report page.
+2. Drag `Show Christmas` into the visual's Values field. Keep the display name exactly `Show Christmas`; do not add unnecessary fields.
+3. Open the Deneb editor and choose **Vega** and an empty specification.
+4. Open the preferred JSON file in a text editor, copy its complete contents and paste them into the Deneb Specification editor.
+5. Apply the specification and select **Canvas** as the renderer if available.
+6. Position the visual across the top of your report and resize it to suit the layout.
+
+Suggested Power BI formatting:
+
+| Setting | Value |
+|---|---|
+| Visual width | Report width or desired banner width |
+| Visual height | Approximately 100–110 px |
+| Background | Off or 100% transparent |
+| Title, border and shadow | Off |
+| Visual header | Hide where practical |
+| Renderer | Canvas |
+
+Both specs use responsive `fit` autosizing with a nominal size of 1000 × 110 px.
+
+## 3. Test the decoration
+
+To preview outside the Christmas period, find this signal in the JSON:
+
+```json
+{"name": "previewMode", "value": false}
+```
+
+Change its value to `true`, apply the specification and inspect the result. Restore `false` before publishing.
+
+To test the data-driven visibility independently, temporarily use a measure returning `1` or `0` with the same name. Verify that the visual shows the garland for `1` and becomes transparent for `0`, then restore the date-based DAX.
+
+## 4. Customise the design
+
+Edit the signal values near the top of either JSON file:
+
+| Signal | Default | Purpose |
+|---|---|---|
+| `bulbCount` | 20 | Number of lights; use a positive integer |
+| `leafDensity` | 5 | Foliage density |
+| `leafSize` | 1 | Leaf scale |
+| `animationSpeed` | 1.6 | Animation speed multiplier |
+| `swayAmount` | 4 | Bulb sway in degrees |
+| `wireSag` | 5 | Wire curvature in pixels |
+| `previewMode` | false | Override seasonal visibility |
+| `palette` | See below | Repeating bulb colours |
+
+Default classic palette:
+
+```json
+["#FF304F", "#FFD54A", "#25DB76", "#369BFF", "#FFF3C4"]
+```
+
+The foliage varieties, berries and poinsettias are implemented directly in the datasets and mark paths, rather than independent on/off signals. Changing these requires editing the corresponding marks or data transforms.
+
+For lower animation overhead, increase the `frame` timer's `throttle` from `200` to `300` or `500` in the optimised file. Motion will become less smooth.
+
+## 5. Seasonal visibility and performance
+
+Both specifications read the first row of Deneb's `dataset` through the `season` signal:
+
+```json
+{
+  "name": "season",
+  "update": "previewMode || (length(data('dataset')) > 0 && toNumber(data('dataset')[0]['Show Christmas']) == 1)"
+}
+```
+
+Outside the season, decoration sequence datasets have zero rows, and the animation timer returns its existing frame value rather than advancing it. The timer remains registered and may still invoke callbacks; this is not a guarantee of zero CPU usage. No separate calendar timer or external images are needed.
+
+The visual container itself remains on the report page, even when its contents are transparent. Avoid placing it over interactive visuals because it may intercept pointer events.
+
+A continuously open report may not change visibility exactly at midnight until Power BI re-evaluates the measure and sends updated data to Deneb. Reloading the report can help trigger that evaluation.
+
+## 6. Troubleshooting
+
+| Symptom | Suggested check |
+|---|---|
+| Blank visual | Check the measure value, exact field name, Vega provider and `previewMode`. |
+| Visible outside Christmas | Restore `previewMode` to `false`; check the measure and refresh the report visual. |
+| Animation is not moving | Check Deneb errors and renderer settings; test in Desktop and Service. |
+| Animation is slow | Use the optimised version, increase throttle, or reduce foliage density and bulb count. |
+| Garland is clipped | Increase the visual height or reduce leaf size and wire sag. |
+| Background is not transparent | Disable the Power BI visual background, border and shadow. |
+| Visibility changes at an unexpected time | Review Power BI date evaluation, time zone and report refresh behaviour. |
+
+## Validation and limitations
+
+This README was prepared by inspecting both supplied JSON specifications, which parse as valid JSON. Neither specification was runtime-tested in Deneb or Power BI for this README. Target update rates are nominal, not measured benchmarks. No changes were made to the existing JSON files.
+
+## References
+
+- [Deneb documentation](https://deneb.guide/)
+- [Vega documentation](https://vega.github.io/vega/docs/)
+- [Vega online editor](https://vega.github.io/editor/)
