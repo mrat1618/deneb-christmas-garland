@@ -4,7 +4,7 @@ Animated Christmas decorations for a Power BI report, built with native Vega mar
 
 ## Files
 
-| Feature | [Optimised](Christmas_Garland_Optimised.json) | [Full animation](Christmas_Garland_Full_Animation.json) |
+| Feature | [Optimised](christmas_garland_optimised.json) | [Full animation](christmas_garland_full_animation.json) |
 |---|---|---|
 | Recommended use | Everyday reports, lower CPU workload | Decorative reports, smoother animation |
 | Timer interval | 200 ms | 50 ms |
@@ -22,7 +22,7 @@ The optimised version is recommended for most reports. Actual frame rates and CP
 
 - Power BI Desktop or a report editing environment with Deneb installed.
 - A Deneb visual configured to use **Vega**, not Vega-Lite.
-- One numeric DAX measure named `Show Christmas`.
+- Optional: one numeric DAX measure named `Show Christmas` if you want seasonal visibility control.
 
 ## 1. Create the DAX measure
 
@@ -73,7 +73,7 @@ Use only one of the two measures.
 ## 2. Configure Deneb
 
 1. Add a Deneb visual to your report page.
-2. Drag `Show Christmas` into the visual's Values field. Keep the display name exactly `Show Christmas`; do not add unnecessary fields.
+2. Optional: drag `Show Christmas` into the visual's Values field for seasonal control. Keep the display name exactly `Show Christmas`.
 3. Open the Deneb editor and choose **Vega** and an empty specification.
 4. Open the preferred JSON file in a text editor, copy its complete contents and paste them into the Deneb Specification editor.
 5. Apply the specification and select **Canvas** as the renderer if available.
@@ -136,11 +136,11 @@ Both specifications read the first row of Deneb's `dataset` through the `season`
 ```json
 {
   "name": "season",
-  "update": "previewMode || (length(data('dataset')) > 0 && toNumber(data('dataset')[0]['Show Christmas']) == 1)"
+  "update": "previewMode || length(data('dataset')) == 0 || !isDefined(data('dataset')[0]['Show Christmas']) || toNumber(data('dataset')[0]['Show Christmas']) == 1"
 }
 ```
 
-Outside the season, decoration sequence datasets have zero rows, and the animation timer returns its existing frame value rather than advancing it. The timer remains registered and may still invoke callbacks; this is not a guarantee of zero CPU usage. No separate calendar timer or external images are needed.
+With no bound dataset, or with no field named exactly `Show Christmas`, the garland is visible by default. A valid value of `1` shows it and `0` hides it. Outside the season, decoration sequence datasets have zero rows, and the animation timer returns its existing frame value rather than advancing it. The timer remains registered and may still invoke callbacks; this is not a guarantee of zero CPU usage. No separate calendar timer or external images are needed.
 
 The visual container itself remains on the report page, even when its contents are transparent. Avoid placing it over interactive visuals because it may intercept pointer events.
 
@@ -150,7 +150,7 @@ A continuously open report may not change visibility exactly at midnight until P
 
 | Symptom | Suggested check |
 |---|---|
-| Blank visual | Check the measure value, exact field name, Vega provider and `previewMode`. |
+| Blank visual | Confirm the Deneb provider is **Vega** (not Vega-Lite), then check the measure value and exact field name. |
 | Visible outside Christmas | Restore `previewMode` to `false`; check the measure and refresh the report visual. |
 | Animation is not moving | Check Deneb errors and renderer settings; test in Desktop and Service. |
 | Animation is slow | Use the optimised version, increase throttle, or reduce foliage density and bulb count. |
@@ -160,7 +160,7 @@ A continuously open report may not change visibility exactly at midnight until P
 
 ## Validation and limitations
 
-This README was prepared by inspecting both supplied JSON specifications, which parse as valid JSON. Neither specification was runtime-tested in Deneb or Power BI for this README. Target update rates are nominal, not measured benchmarks. No changes were made to the existing JSON files.
+Both JSON specifications have been parsed and executed with the Vega 5 runtime, including tests for an absent dataset and `Show Christmas` values of `1` and `0`. They have not been runtime-tested inside Power BI itself. Target update rates are nominal, not measured benchmarks.
 
 ## References
 

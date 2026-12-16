@@ -1,6 +1,6 @@
 {
   "$schema": "https://vega.github.io/schema/vega/v5.json",
-  "description": "Full animation Christmas garland; Show Christmas measure controls visibility.",
+  "description": "Full animation Christmas garland; visible by default, with optional Show Christmas measure control.",
   "width": 1000,
   "height": 110,
   "padding": 0,
@@ -51,7 +51,7 @@
     },
     {
       "name": "season",
-      "update": "previewMode || (length(data('dataset')) > 0 && toNumber(data('dataset')[0]['Show Christmas']) == 1)"
+      "update": "previewMode || length(data('dataset')) == 0 || !isDefined(data('dataset')[0]['Show Christmas']) || toNumber(data('dataset')[0]['Show Christmas']) == 1"
     },
     {
       "name": "frame",
