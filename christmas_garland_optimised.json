@@ -1,14 +1,11 @@
 {
-  "$schema": "https://vega.github.io/schema/vega/v5.json",
   "description": "Low CPU Christmas garland; visible by default, with optional Show Christmas measure control.",
-  "width": 1000,
-  "height": 110,
   "padding": 0,
   "background": "transparent",
-  "autosize": {
-    "type": "fit",
-    "contains": "padding",
-    "resize": true
+  "autosize": "none",
+  "config": {
+    "width": 1000,
+    "height": 110
   },
   "signals": [
     {
@@ -102,7 +99,7 @@
         {
           "type": "formula",
           "as": "y",
-          "expr": "baseY+wireSag*sin(datum.i/32*PI)"
+          "expr": "baseY + fitSize * (wireSag * sin(datum.i / 32 * PI))"
         }
       ]
     },
@@ -130,7 +127,7 @@
         {
           "type": "formula",
           "as": "y",
-          "expr": "baseY + wireSag*sin(datum.u*PI)"
+          "expr": "baseY + fitSize * (wireSag * sin(datum.u * PI))"
         },
         {
           "type": "formula",
@@ -168,7 +165,7 @@
         {
           "type": "formula",
           "as": "y",
-          "expr": "baseY + wireSag*sin(datum.u*PI)"
+          "expr": "baseY + fitSize * (wireSag * sin(datum.u * PI))"
         }
       ]
     },
@@ -196,7 +193,7 @@
         {
           "type": "formula",
           "as": "y",
-          "expr": "baseY + wireSag*sin(datum.u*PI)"
+          "expr": "baseY + fitSize * (wireSag * sin(datum.u * PI))"
         }
       ]
     },
@@ -224,7 +221,7 @@
         {
           "type": "formula",
           "as": "y",
-          "expr": "baseY + wireSag*sin(datum.u*PI)"
+          "expr": "baseY + fitSize * (wireSag * sin(datum.u * PI))"
         },
         {
           "type": "formula",
@@ -267,7 +264,7 @@
       }
     },
     {
-      "type": "path",
+      "type": "symbol",
       "from": {
         "data": "foliage"
       },
@@ -280,17 +277,14 @@
           "y": {
             "field": "y"
           },
-          "path": {
+          "shape": {
             "signal": "datum.kind==0 ? 'M0,0 L0,-33 M0,-4 L-10,-15 M0,-4 L10,-15 M0,-9 L-12,-21 M0,-9 L12,-21 M0,-14 L-11,-27 M0,-14 L11,-27 M0,-19 L-9,-31 M0,-19 L9,-31 M0,-24 L-6,-35 M0,-24 L6,-35' : datum.kind==1 ? 'M0,0 L0,-29 M0,-6 C-17,-6 -16,-24 -7,-20 Q0,-16 0,-6 Z M0,-12 C17,-12 16,-30 7,-26 Q0,-22 0,-12 Z M0,-20 C-12,-26 -9,-36 -4,-35 Q2,-33 0,-20 Z' : 'M0,0 Q-7,-2 -7,-8 L-12,-11 Q-6,-13 -8,-17 L-10,-20 Q-4,-21 0,-31 Q4,-21 10,-20 L8,-17 Q6,-13 12,-11 L7,-8 Q7,-2 0,0 Z'"
           },
           "angle": {
             "field": "angle"
           },
-          "scaleX": {
-            "signal": "leafSize*fitSize"
-          },
-          "scaleY": {
-            "signal": "leafSize*fitSize"
+          "size": {
+            "signal": "4*pow(leafSize*fitSize,2)"
           },
           "fill": {
             "signal": "datum.kind==0 ? 'transparent' : datum.kind==1 ? '#72954B' : '#245938'"
@@ -305,7 +299,7 @@
       }
     },
     {
-      "type": "path",
+      "type": "symbol",
       "from": {
         "data": "foliage"
       },
@@ -318,7 +312,7 @@
           "y": {
             "field": "y"
           },
-          "path": {
+          "shape": {
             "value": "M-6.2,-10 a2.2,2.2 0 1,0 4.4,0 a2.2,2.2 0 1,0 -4.4,0 Z M1.7999999999999998,-10 a2.2,2.2 0 1,0 4.4,0 a2.2,2.2 0 1,0 -4.4,0 Z M-2.2,-5 a2.2,2.2 0 1,0 4.4,0 a2.2,2.2 0 1,0 -4.4,0 Z"
           },
           "fill": {
@@ -327,11 +321,8 @@
           "angle": {
             "field": "angle"
           },
-          "scaleX": {
-            "signal": "leafSize*fitSize"
-          },
-          "scaleY": {
-            "signal": "leafSize*fitSize"
+          "size": {
+            "signal": "4*pow(leafSize*fitSize,2)"
           },
           "opacity": {
             "signal": "datum.kind==1 ? 1 : 0"
@@ -340,7 +331,7 @@
       }
     },
     {
-      "type": "path",
+      "type": "symbol",
       "from": {
         "data": "berries"
       },
@@ -353,7 +344,7 @@
           "y": {
             "field": "y"
           },
-          "path": {
+          "shape": {
             "value": "M-7.3,-5 a3.3,3.3 0 1,0 6.6,0 a3.3,3.3 0 1,0 -6.6,0 Z M0.7000000000000002,-5 a3.3,3.3 0 1,0 6.6,0 a3.3,3.3 0 1,0 -6.6,0 Z M-3.3,0 a3.3,3.3 0 1,0 6.6,0 a3.3,3.3 0 1,0 -6.6,0 Z"
           },
           "fill": {
@@ -365,75 +356,8 @@
           "strokeWidth": {
             "value": 0.5
           },
-          "scaleX": {
-            "signal": "fitSize"
-          },
-          "scaleY": {
-            "signal": "fitSize"
-          }
-        }
-      }
-    },
-    {
-      "type": "path",
-      "from": {
-        "data": "flowers"
-      },
-      "interactive": false,
-      "encode": {
-        "update": {
-          "x": {
-            "field": "x"
-          },
-          "y": {
-            "signal": "datum.y-5"
-          },
-          "path": {
-            "value": "M0,0 Q-8.80,-8.80 0.00,-16.00 Q8.80,-8.80 0,0 Z M0,0 Q1.39,-12.37 12.51,-9.98 Q12.37,1.39 0,0 Z M0,0 Q10.54,-6.62 15.60,3.56 Q6.62,10.54 0,0 Z M0,0 Q11.75,4.11 6.94,14.42 Q-4.11,11.75 0,0 Z M0,0 Q4.11,11.75 -6.94,14.42 Q-11.75,4.11 0,0 Z M0,0 Q-6.62,10.54 -15.60,3.56 Q-10.54,-6.62 0,0 Z M0,0 Q-12.37,1.39 -12.51,-9.98 Q-1.39,-12.37 0,0 Z"
-          },
-          "fill": {
-            "value": "#B51E32"
-          },
-          "angle": {
-            "value": 0
-          },
-          "scaleX": {
-            "signal": "fitSize"
-          },
-          "scaleY": {
-            "signal": "fitSize"
-          }
-        }
-      }
-    },
-    {
-      "type": "path",
-      "from": {
-        "data": "flowers"
-      },
-      "interactive": false,
-      "encode": {
-        "update": {
-          "x": {
-            "field": "x"
-          },
-          "y": {
-            "signal": "datum.y-5"
-          },
-          "path": {
-            "value": "M0,0 Q-5.50,-5.50 0.00,-10.00 Q5.50,-5.50 0,0 Z M0,0 Q0.87,-7.73 7.82,-6.23 Q7.73,0.87 0,0 Z M0,0 Q6.59,-4.14 9.75,2.23 Q4.14,6.59 0,0 Z M0,0 Q7.34,2.57 4.34,9.01 Q-2.57,7.34 0,0 Z M0,0 Q2.57,7.34 -4.34,9.01 Q-7.34,2.57 0,0 Z M0,0 Q-4.14,6.59 -9.75,2.23 Q-6.59,-4.14 0,0 Z M0,0 Q-7.73,0.87 -7.82,-6.23 Q-0.87,-7.73 0,0 Z"
-          },
-          "fill": {
-            "value": "#E14548"
-          },
-          "angle": {
-            "value": 25
-          },
-          "scaleX": {
-            "signal": "fitSize"
-          },
-          "scaleY": {
-            "signal": "fitSize"
+          "size": {
+            "signal": "4*pow(fitSize,2)"
           }
         }
       }
@@ -450,7 +374,65 @@
             "field": "x"
           },
           "y": {
-            "signal": "datum.y-5"
+            "signal": "datum.y - 5 * fitSize"
+          },
+          "shape": {
+            "value": "M0,0 Q-8.80,-8.80 0.00,-16.00 Q8.80,-8.80 0,0 Z M0,0 Q1.39,-12.37 12.51,-9.98 Q12.37,1.39 0,0 Z M0,0 Q10.54,-6.62 15.60,3.56 Q6.62,10.54 0,0 Z M0,0 Q11.75,4.11 6.94,14.42 Q-4.11,11.75 0,0 Z M0,0 Q4.11,11.75 -6.94,14.42 Q-11.75,4.11 0,0 Z M0,0 Q-6.62,10.54 -15.60,3.56 Q-10.54,-6.62 0,0 Z M0,0 Q-12.37,1.39 -12.51,-9.98 Q-1.39,-12.37 0,0 Z"
+          },
+          "fill": {
+            "value": "#B51E32"
+          },
+          "angle": {
+            "value": 0
+          },
+          "size": {
+            "signal": "4*pow(fitSize,2)"
+          }
+        }
+      }
+    },
+    {
+      "type": "symbol",
+      "from": {
+        "data": "flowers"
+      },
+      "interactive": false,
+      "encode": {
+        "update": {
+          "x": {
+            "field": "x"
+          },
+          "y": {
+            "signal": "datum.y - 5 * fitSize"
+          },
+          "shape": {
+            "value": "M0,0 Q-5.50,-5.50 0.00,-10.00 Q5.50,-5.50 0,0 Z M0,0 Q0.87,-7.73 7.82,-6.23 Q7.73,0.87 0,0 Z M0,0 Q6.59,-4.14 9.75,2.23 Q4.14,6.59 0,0 Z M0,0 Q7.34,2.57 4.34,9.01 Q-2.57,7.34 0,0 Z M0,0 Q2.57,7.34 -4.34,9.01 Q-7.34,2.57 0,0 Z M0,0 Q-4.14,6.59 -9.75,2.23 Q-6.59,-4.14 0,0 Z M0,0 Q-7.73,0.87 -7.82,-6.23 Q-0.87,-7.73 0,0 Z"
+          },
+          "fill": {
+            "value": "#E14548"
+          },
+          "angle": {
+            "value": 25
+          },
+          "size": {
+            "signal": "4*pow(fitSize,2)"
+          }
+        }
+      }
+    },
+    {
+      "type": "symbol",
+      "from": {
+        "data": "flowers"
+      },
+      "interactive": false,
+      "encode": {
+        "update": {
+          "x": {
+            "field": "x"
+          },
+          "y": {
+            "signal": "datum.y - 5 * fitSize"
           },
           "size": {
             "signal": "25*fitSize*fitSize"
@@ -488,7 +470,7 @@
       }
     },
     {
-      "type": "path",
+      "type": "symbol",
       "from": {
         "data": "bulbs"
       },
@@ -501,7 +483,7 @@
           "y": {
             "field": "y"
           },
-          "path": {
+          "shape": {
             "value": "M-1.5,0 L1.5,0 L1.5,9 L5,9 L5,16 L-5,16 L-5,9 L-1.5,9 Z"
           },
           "fill": {
@@ -513,17 +495,14 @@
           "angle": {
             "signal": "swayAmount*sin(t*0.8+datum.i*0.65)"
           },
-          "scaleX": {
-            "signal": "datum.size*fitSize"
-          },
-          "scaleY": {
-            "signal": "datum.size*fitSize"
+          "size": {
+            "signal": "4*pow(datum.size*fitSize,2)"
           }
         }
       }
     },
     {
-      "type": "path",
+      "type": "symbol",
       "from": {
         "data": "bulbs"
       },
@@ -536,7 +515,7 @@
           "y": {
             "field": "y"
           },
-          "path": {
+          "shape": {
             "value": "M-4,15 C-13,21 -12,34 0,44 C12,34 13,21 4,15 Z"
           },
           "fill": {
@@ -548,17 +527,14 @@
           "angle": {
             "signal": "swayAmount*sin(t*0.8+datum.i*0.65)"
           },
-          "scaleX": {
-            "signal": "datum.size*fitSize"
-          },
-          "scaleY": {
-            "signal": "datum.size*fitSize"
+          "size": {
+            "signal": "4*pow(datum.size*fitSize,2)"
           }
         }
       }
     },
     {
-      "type": "path",
+      "type": "symbol",
       "from": {
         "data": "bulbs"
       },
@@ -571,7 +547,7 @@
           "y": {
             "field": "y"
           },
-          "path": {
+          "shape": {
             "value": "M-4,21 Q-8,27 -5,33 Q-2,29 -2,23 Q-2,20 -4,21 Z"
           },
           "fill": {
@@ -583,11 +559,8 @@
           "angle": {
             "signal": "swayAmount*sin(t*0.8+datum.i*0.65)"
           },
-          "scaleX": {
-            "signal": "datum.size*fitSize"
-          },
-          "scaleY": {
-            "signal": "datum.size*fitSize"
+          "size": {
+            "signal": "4*pow(datum.size*fitSize,2)"
           }
         }
       }

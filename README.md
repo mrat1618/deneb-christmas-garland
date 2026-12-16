@@ -21,12 +21,14 @@ The optimised version is recommended for most reports. Actual frame rates and CP
 ## Prerequisites
 
 - Power BI Desktop or a report editing environment with Deneb installed.
-- A Deneb visual configured to use **Vega**, not Vega-Lite.
-- Optional: one numeric DAX measure named `Show Christmas` if you want seasonal visibility control.
+- A Deneb visual configured to use **Vega**.
+- At least one measure in Deneb’s **Values** well so Power BI can save the visual settings. [Deneb setup guide](https://deneb.guide/docs/simple-example)
 
 ## 1. Create the DAX measure
 
-In Power BI, select **New measure** and enter:
+For an always-visible garland or a first test, select **New measure** and enter `Show Christmas = 1`. If you already have a seasonal measure, you can use `previewMode` in step 3 to test it.
+
+For seasonal visibility, use this formula for the same measure.
 
 ```dax
 Show Christmas =
@@ -73,7 +75,7 @@ Use only one of the two measures.
 ## 2. Configure Deneb
 
 1. Add a Deneb visual to your report page.
-2. Optional: drag `Show Christmas` into the visual's Values field for seasonal control. Keep the display name exactly `Show Christmas`.
+2. Drag `Show Christmas` into **Values**. Keep the display name exactly `Show Christmas` for seasonal control.
 3. Open the Deneb editor and choose **Vega** and an empty specification.
 4. Open the preferred JSON file in a text editor, copy its complete contents and paste them into the Deneb Specification editor.
 5. Apply the specification and select **Canvas** as the renderer if available.
@@ -90,7 +92,7 @@ Suggested Power BI formatting:
 | Visual header | Hide where practical |
 | Renderer | Canvas |
 
-Both specs use responsive `fit` autosizing with a nominal size of 1000 × 110 px.
+Resize the visual on the report canvas. Deneb supplies the top-level width and height, and the wire spans the full available width. Vega’s `autosize: "none"` keeps those dimensions stable while the lights move. The 1000 × 110 defaults in `config` are for standalone Vega previews. [Deneb sizing](https://deneb.guide/docs/scrolling-overflow)
 
 ## 3. Test the decoration
 
@@ -150,7 +152,7 @@ A continuously open report may not change visibility exactly at midnight until P
 
 | Symptom | Suggested check |
 |---|---|
-| Blank visual | Confirm the Deneb provider is **Vega** (not Vega-Lite), then check the measure value and exact field name. |
+| Blank visual | Check that **Values** contains a measure, select **Vega**, and paste the entire JSON into **Specification**. Set `previewMode` to `true` to bypass the date check. |
 | Visible outside Christmas | Restore `previewMode` to `false`; check the measure and refresh the report visual. |
 | Animation is not moving | Check Deneb errors and renderer settings; test in Desktop and Service. |
 | Animation is slow | Use the optimised version, increase throttle, or reduce foliage density and bulb count. |
@@ -160,7 +162,7 @@ A continuously open report may not change visibility exactly at midnight until P
 
 ## Validation and limitations
 
-Both JSON specifications have been parsed and executed with the Vega 5 runtime, including tests for an absent dataset and `Show Christmas` values of `1` and `0`. They have not been runtime-tested inside Power BI itself. Target update rates are nominal, not measured benchmarks.
+Browser tests with Vega 5.31 and 6.2 verified all 20 bulbs, edge-to-edge Canvas rendering at widths from 320 to 1920 px, SVG bulb positions, animation changes and the seasonal toggle. The tests supplied viewport dimensions as Deneb does. Testing inside Power BI is still pending. Target update rates are nominal.
 
 ## References
 
